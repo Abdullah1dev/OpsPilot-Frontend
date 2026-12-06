@@ -4,6 +4,7 @@ import { FeaturePlaceholder } from '@/components/layout/FeaturePlaceholder'
 import { ProtectedRoute } from '@/app/router/ProtectedRoute'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { DashboardPage } from '@/features/dashboard/components/DashboardPage'
+import { ProductsPage } from '@/features/products/components/ProductsPage'
 
 export function AppRouter() {
   return (
@@ -22,7 +23,7 @@ export function AppRouter() {
         />
         <Route
           path="/products"
-          element={<FeaturePlaceholder title="Products" />}
+          element={<ProductsPage />}
         />
         <Route
           path="/inventory"
