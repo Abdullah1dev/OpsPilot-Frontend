@@ -1,5 +1,17 @@
 # React + TypeScript + Vite
 
+## API development proxy
+
+The FastAPI backend does not provide CORS middleware. During local development,
+Vite proxies requests under `/api` to `http://127.0.0.1:8000` and rewrites the
+`/api` prefix before forwarding the request.
+
+The frontend uses `VITE_API_BASE_URL=/api` in `.env.example`. Production
+deployments must expose the frontend and backend through the same origin or use
+a reverse proxy that routes `/api` to the FastAPI backend. Direct browser
+requests to a different backend origin require CORS or reverse-proxying and
+must not be solved by changing backend CORS configuration in this repository.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
