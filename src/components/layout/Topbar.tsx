@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
@@ -30,6 +31,7 @@ export function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const { logout } = useAuth()
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false)
   const title = routeTitles[location.pathname] ?? 'OpsPilot'
 
   function handleLogout() {
@@ -41,7 +43,10 @@ export function Topbar() {
     <header className="sticky top-0 z-20 flex h-[var(--app-header-height)] items-center border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex w-full items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Sheet>
+          <Sheet
+            open={mobileNavigationOpen}
+            onOpenChange={setMobileNavigationOpen}
+          >
             <SheetTrigger
               render={
                 <Button
@@ -55,7 +60,9 @@ export function Topbar() {
               <Menu className="size-5" />
             </SheetTrigger>
             <SheetContent side="left" className="w-[var(--app-sidebar-width)] p-0">
-              <SidebarContent />
+              <SidebarContent
+                onNavigate={() => setMobileNavigationOpen(false)}
+              />
             </SheetContent>
           </Sheet>
 
