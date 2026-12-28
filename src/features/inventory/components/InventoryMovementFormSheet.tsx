@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import axios from 'axios'
 import { LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -20,6 +21,9 @@ import { normalizeApiError } from '@/lib/api/errors'
 type InventoryMovementFormSheetProps = {
   open: boolean
   product: { id: number; name: string; sku: string } | null
+  products?: { id: number; name: string; sku: string }[]
+  productsLoading?: boolean
+  productsError?: boolean
   onOpenChange: (open: boolean) => void
   onSaved: (
     product: { id: number; name: string; sku: string },
@@ -27,15 +31,19 @@ type InventoryMovementFormSheetProps = {
   ) => void
 }
 
-type MovementField = 'movement_type' | 'quantity' | 'notes'
+type MovementField = 'product' | 'movement_type' | 'quantity' | 'notes'
 type FieldErrors = Partial<Record<MovementField, string>>
 
 export function InventoryMovementFormSheet({
   open,
   product,
+  products,
+  productsLoading = false,
+  productsError = false,
   onOpenChange,
   onSaved,
 }: InventoryMovementFormSheetProps) {
+  const [selectedProductId, setSelectedProductId] = useState('')
   const [movementType, setMovementType] =
     useState<InventoryMovementType>('RECEIPT')
   const [quantity, setQuantity] = useState('1')
@@ -43,6 +51,11 @@ export function InventoryMovementFormSheet({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const selectedProduct =
+    product ??
+    products?.find((item) => String(item.id) === selectedProductId) ??
+    null
 
   function validate(): FieldErrors {
     const errors: FieldErrors = {}
@@ -73,7 +86,8 @@ export function InventoryMovementFormSheet({
     setFieldErrors(errors)
 
     if (Object.keys(errors).length > 0) return
-    if (!product) {
+    if (!selectedProduct) {
+      setFieldErrors({ product: 'Select a product before recording a movement.' })
       setErrorMessage('Select a product before recording a movement.')
       return
     }
@@ -86,8 +100,11 @@ export function InventoryMovementFormSheet({
         quantity: Number(quantity),
         notes: notes.trim() || null,
       }
-      const movement = await createInventoryMovement(product.id, payload)
-      onSaved(product, movement)
+      const movement = await createInventoryMovement(
+        selectedProduct.id,
+        payload,
+      )
+      onSaved(selectedProduct, movement)
       onOpenChange(false)
     } catch (error) {
       const apiError = normalizeApiError(error)
@@ -105,11 +122,38 @@ export function InventoryMovementFormSheet({
       }
 
       setFieldErrors(nextErrors)
-      setErrorMessage(
-        apiError.status === 422
-          ? 'Please correct the highlighted fields.'
-          : apiError.message,
-      )
+      if (nextErrors && Object.keys(nextErrors).length > 0) {
+        setErrorMessage('Please correct the highlighted fields.')
+      } else if (apiError.status === 401) {
+        setErrorMessage('Your session expired. Sign in again to continue.')
+      } else if (apiError.status === 403) {
+        setErrorMessage(
+          'You do not have permission to record inventory movements.',
+        )
+      } else if (apiError.status === 404) {
+        setErrorMessage(
+          'The selected product could not be found. Refresh and choose another product.',
+        )
+      } else if (apiError.status === 400) {
+        const isGenericStatusMessage = apiError.message.startsWith(
+          'Request failed with status code',
+        )
+        setErrorMessage(
+          isGenericStatusMessage
+            ? 'The movement could not be recorded. Check the quantity and available stock.'
+            : apiError.message,
+        )
+      } else if (apiError.status !== undefined && apiError.status >= 500) {
+        setErrorMessage(
+          'OpsPilot could not save this movement because of a server error. Try again shortly.',
+        )
+      } else if (axios.isAxiosError(error) && !error.response) {
+        setErrorMessage(
+          'Unable to reach OpsPilot. Check the connection and try again.',
+        )
+      } else {
+        setErrorMessage(apiError.message)
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -125,13 +169,13 @@ export function InventoryMovementFormSheet({
         <SheetHeader className="border-b">
           <SheetTitle>Record inventory movement</SheetTitle>
           <SheetDescription>
-            {product
-              ? `${product.name} · SKU ${product.sku}`
+            {selectedProduct
+              ? `${selectedProduct.name} · SKU ${selectedProduct.sku}`
               : 'Choose a product to continue.'}
           </SheetDescription>
         </SheetHeader>
 
-        {product ? (
+        {product || (products && products.length > 0) ? (
           <form
             className="flex flex-1 flex-col overflow-y-auto"
             onSubmit={handleSubmit}
@@ -143,6 +187,46 @@ export function InventoryMovementFormSheet({
                   className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
                 >
                   {errorMessage}
+                </div>
+              ) : null}
+
+              {products !== undefined && !product ? (
+                <div className="space-y-2">
+                  <label htmlFor="movement-product" className="text-sm font-medium">
+                    Product
+                  </label>
+                  <select
+                    id="movement-product"
+                    value={selectedProductId}
+                    disabled={isSubmitting}
+                    onChange={(event) => {
+                      setSelectedProductId(event.target.value)
+                      setFieldErrors((current) => ({
+                        ...current,
+                        product: undefined,
+                      }))
+                    }}
+                    aria-invalid={Boolean(fieldErrors.product)}
+                    aria-describedby={
+                      fieldErrors.product ? 'movement-product-error' : undefined
+                    }
+                    className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/50"
+                  >
+                    <option value="">Select a product</option>
+                    {products.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} · SKU {item.sku}
+                      </option>
+                    ))}
+                  </select>
+                  {fieldErrors.product ? (
+                    <p
+                      id="movement-product-error"
+                      className="text-xs text-destructive"
+                    >
+                      {fieldErrors.product}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -274,6 +358,32 @@ export function InventoryMovementFormSheet({
               </Button>
             </div>
           </form>
+        ) : products !== undefined ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+            {productsLoading ? (
+              <>
+                <LoaderCircle className="size-5 animate-spin text-primary" />
+                <p className="text-sm text-muted-foreground">
+                  Loading products...
+                </p>
+              </>
+            ) : (
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {products.length === 0
+                  ? productsError
+                    ? 'Products could not be loaded. Refresh movement history and try again.'
+                    : 'No products are available in the catalog.'
+                  : 'Select a product to record a movement.'}
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+          </div>
         ) : null}
       </SheetContent>
     </Sheet>

@@ -1,22 +1,9 @@
 import { useState } from 'react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from '@/components/ui/sheet'
-import { SidebarContent } from '@/components/layout/Sidebar'
-import { Bell, Menu, Search, UserRound } from 'lucide-react'
+import { ChevronRight, LogOut, Menu } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { SidebarContent } from '@/components/layout/Sidebar'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 
 const routeTitles: Record<string, string> = {
@@ -40,7 +27,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-[var(--app-header-height)] items-center border-b border-border bg-background/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-[var(--app-header-height)] items-center border-b border-white/[0.07] bg-[var(--app-canvas)]/88 px-4 backdrop-blur-md sm:px-6 lg:px-8">
       <div className="flex w-full items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <Sheet
@@ -59,67 +46,53 @@ export function Topbar() {
             >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="left" className="w-[var(--app-sidebar-width)] p-0">
+            <SheetContent
+              side="left"
+              className="w-[var(--app-sidebar-width)] border-r border-sidebar-border bg-sidebar p-0"
+              showCloseButton={false}
+            >
               <SidebarContent
                 onNavigate={() => setMobileNavigationOpen(false)}
               />
             </SheetContent>
           </Sheet>
 
-          <div className="min-w-0">
-            <p className="truncate font-heading text-sm font-semibold text-foreground">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 items-center gap-1.5"
+          >
+            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7a7680] sm:inline">
+              OpsPilot
+            </span>
+            <ChevronRight
+              className="hidden size-3.5 shrink-0 text-[#5d5963] sm:inline"
+              aria-hidden="true"
+            />
+            <span className="truncate font-display text-[20px] font-semibold uppercase leading-none tracking-[0.04em] text-foreground">
               {title}
-            </p>
-            <p className="hidden text-xs text-muted-foreground sm:block">
-              Operations workspace
-            </p>
-          </div>
+            </span>
+          </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative hidden md:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search"
-              className="h-9 w-56 pl-9"
-              aria-label="Search"
+        <div className="flex shrink-0 items-center gap-2.5">
+          <span className="hidden items-center gap-2 rounded-[4px] border border-white/[0.08] bg-white/[0.025] px-2.5 py-1 text-[11px] font-medium text-[#b8b4bd] sm:inline-flex">
+            <span
+              className="size-1.5 rounded-full bg-success"
+              aria-hidden="true"
             />
-          </div>
+            Authenticated
+          </span>
 
-          <Button variant="ghost" size="icon" aria-label="Notifications">
-            <Bell className="size-[18px]" />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleLogout}
+            className="text-[#c7c3cb] hover:border-destructive/35 hover:bg-destructive-muted hover:text-destructive"
+          >
+            <LogOut className="size-3.5" />
+            <span>Sign out</span>
           </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="rounded-full"
-                  aria-label="Open account menu"
-                />
-              }
-            >
-              <Avatar size="sm">
-                <AvatarFallback className="bg-primary/10 text-primary">
-                  <UserRound className="size-4" />
-                </AvatarFallback>
-              </Avatar>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" sideOffset={8} className="w-52">
-              <DropdownMenuItem>Profile</DropdownMenuItem>
-              <DropdownMenuItem>Account settings</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={handleLogout}
-              >
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </div>
     </header>

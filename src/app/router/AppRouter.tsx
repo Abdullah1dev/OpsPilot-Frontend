@@ -3,6 +3,16 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { LoaderCircle } from 'lucide-react'
 import { ProtectedRoute } from '@/app/router/ProtectedRoute'
 
+const LandingPage = lazy(() =>
+  import('@/features/landing/pages/LandingPage').then(({ LandingPage }) => ({
+    default: LandingPage,
+  })),
+)
+const GetStartedPage = lazy(() =>
+  import('@/features/auth/pages/GetStartedPage').then(({ GetStartedPage }) => ({
+    default: GetStartedPage,
+  })),
+)
 const AppShell = lazy(() =>
   import('@/components/layout/AppShell').then(({ AppShell }) => ({
     default: AppShell,
@@ -11,6 +21,11 @@ const AppShell = lazy(() =>
 const LoginPage = lazy(() =>
   import('@/features/auth/pages/LoginPage').then(({ LoginPage }) => ({
     default: LoginPage,
+  })),
+)
+const SignupPage = lazy(() =>
+  import('@/features/auth/pages/SignupPage').then(({ SignupPage }) => ({
+    default: SignupPage,
   })),
 )
 const DashboardPage = lazy(() =>
@@ -45,9 +60,9 @@ function RouteLoadingFallback() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="flex min-h-[50vh] items-center justify-center px-4 text-sm text-muted-foreground"
+      className="flex min-h-[50vh] items-center justify-center bg-[var(--app-canvas)] px-4 text-sm text-muted-foreground"
     >
-      <span className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-3 shadow-[var(--app-card-shadow)]">
+      <span className="flex items-center gap-2.5 rounded-[4px] border border-border bg-card px-4 py-3 shadow-[var(--app-card-shadow)]">
         <LoaderCircle className="size-4 animate-spin text-primary" />
         Loading workspace…
       </span>
@@ -63,10 +78,34 @@ export function AppRouter() {
   return (
     <Routes>
       <Route
+        path="/"
+        element={
+          <LazyRoute>
+            <LandingPage />
+          </LazyRoute>
+        }
+      />
+      <Route
+        path="/get-started"
+        element={
+          <LazyRoute>
+            <GetStartedPage />
+          </LazyRoute>
+        }
+      />
+      <Route
         path="/login"
         element={
           <LazyRoute>
             <LoginPage />
+          </LazyRoute>
+        }
+      />
+      <Route
+        path="/signup"
+        element={
+          <LazyRoute>
+            <SignupPage />
           </LazyRoute>
         }
       />
@@ -120,8 +159,7 @@ export function AppRouter() {
           }
         />
       </Route>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

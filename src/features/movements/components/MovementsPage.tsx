@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   LoaderCircle,
+  Plus,
   RefreshCw,
   Search,
 } from 'lucide-react'
@@ -30,7 +31,11 @@ import type {
   MovementHistoryFailure,
   MovementHistoryStatus,
 } from '@/features/movements/types/movements'
-import type { InventoryMovementType } from '@/features/inventory/types/inventory'
+import { InventoryMovementFormSheet } from '@/features/inventory/components/InventoryMovementFormSheet'
+import type {
+  InventoryMovementResponse,
+  InventoryMovementType,
+} from '@/features/inventory/types/inventory'
 
 type MovementTypeFilter = 'all' | InventoryMovementType
 
@@ -122,6 +127,7 @@ export function MovementsPage() {
   const {
     status,
     movements,
+    products,
     failures,
     productCount,
     errorMessage,
@@ -131,6 +137,8 @@ export function MovementsPage() {
   const [search, setSearch] = useState('')
   const [movementType, setMovementType] =
     useState<MovementTypeFilter>('all')
+  const [formOpen, setFormOpen] = useState(false)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const filteredMovements = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -177,26 +185,75 @@ export function MovementsPage() {
     setMovementType('all')
   }
 
+  function handleMovementSaved(
+    product: { id: number; name: string; sku: string },
+    movement: InventoryMovementResponse,
+  ) {
+    setSearch('')
+    setMovementType('all')
+    setSuccessMessage(
+      `${movement.movement_type} recorded successfully for ${product.name}.`,
+    )
+    retry()
+  }
+
   return (
     <PageContainer>
       <PageHeader
         title="Movement History"
         description="Review inventory receipts, issues, and stock adjustments."
         actions={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={retry}
-            disabled={isInitialLoading || refreshing}
-          >
-            {refreshing ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <RefreshCw className="size-4" />
-            )}
-            {refreshing ? 'Refreshing' : 'Refresh'}
-          </Button>
+          <>
+            <Button
+              type="button"
+              onClick={() => {
+                setSuccessMessage(null)
+                setFormOpen(true)
+              }}
+            >
+              <Plus className="size-4" />
+              Record Movement
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={retry}
+              disabled={isInitialLoading || refreshing}
+            >
+              {refreshing ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <RefreshCw className="size-4" />
+              )}
+              {refreshing ? 'Refreshing' : 'Refresh'}
+            </Button>
+          </>
         }
+      />
+
+      {successMessage ? (
+        <div
+          role="status"
+          className="mb-4 rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300"
+          aria-live="polite"
+        >
+          {successMessage}
+        </div>
+      ) : null}
+
+      <InventoryMovementFormSheet
+        key={formOpen ? 'movement-form-open' : 'movement-form-closed'}
+        open={formOpen}
+        product={null}
+        products={products}
+        productsLoading={status === 'loading' && products.length === 0}
+        productsError={
+          products.length === 0 &&
+          status !== 'loading' &&
+          status !== 'empty-catalog'
+        }
+        onOpenChange={setFormOpen}
+        onSaved={handleMovementSaved}
       />
 
       {refreshing ? (

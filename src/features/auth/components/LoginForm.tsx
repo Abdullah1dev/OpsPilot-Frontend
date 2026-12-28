@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { ChevronRight, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -15,7 +15,11 @@ export function LoginForm() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const [email, setEmail] = useState('')
+  const prefilledEmail =
+    typeof (location.state as { email?: unknown } | null)?.email === 'string'
+      ? (location.state as { email: string }).email
+      : ''
+  const [email, setEmail] = useState(prefilledEmail)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
@@ -82,14 +86,17 @@ export function LoginForm() {
       {errorMessage ? (
         <div
           role="alert"
-          className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+          className="rounded-[4px] border border-destructive/25 bg-destructive-muted px-3.5 py-2.5 text-sm text-destructive"
         >
           {errorMessage}
         </div>
       ) : null}
 
       <div className="space-y-2">
-        <label htmlFor="email" className="text-sm font-medium text-foreground">
+        <label
+          htmlFor="email"
+          className="text-xs font-semibold uppercase tracking-[0.06em] text-[#cbc7ce]"
+        >
           Email
         </label>
         <Input
@@ -101,6 +108,7 @@ export function LoginForm() {
           autoComplete="email"
           placeholder="name@company.com"
           disabled={isSubmitting}
+          className="h-10"
           aria-invalid={Boolean(fieldErrors.email)}
           aria-describedby={fieldErrors.email ? 'email-error' : undefined}
         />
@@ -112,7 +120,10 @@ export function LoginForm() {
       </div>
 
       <div className="space-y-2">
-        <label htmlFor="password" className="text-sm font-medium text-foreground">
+        <label
+          htmlFor="password"
+          className="text-xs font-semibold uppercase tracking-[0.06em] text-[#cbc7ce]"
+        >
           Password
         </label>
         <div className="relative">
@@ -123,15 +134,16 @@ export function LoginForm() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
+            placeholder="Enter your password"
             disabled={isSubmitting}
-            className="pr-10"
+            className="h-10 pr-10"
             aria-invalid={Boolean(fieldErrors.password)}
             aria-describedby={fieldErrors.password ? 'password-error' : undefined}
           />
           <button
             type="button"
             onClick={() => setShowPassword((current) => !current)}
-            className="absolute right-2.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="absolute right-1.5 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-white/[0.06] hover:text-foreground"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
             {showPassword ? (
@@ -148,14 +160,17 @@ export function LoginForm() {
         ) : null}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
         {isSubmitting ? (
           <>
             <LoaderCircle className="size-4 animate-spin" />
-            Signing in
+            <span>Signing in…</span>
           </>
         ) : (
-          'Sign in'
+          <>
+            <span>Sign In</span>
+            <ChevronRight className="size-4" strokeWidth={2.3} />
+          </>
         )}
       </Button>
     </form>

@@ -16,6 +16,7 @@ const MOVEMENT_REQUEST_CONCURRENCY = 4
 type MovementHistoryState = {
   status: MovementHistoryStatus
   movements: MovementHistoryRow[]
+  products: ProductResponse[]
   failures: MovementHistoryFailure[]
   productCount: number
   errorMessage: string | null
@@ -31,6 +32,7 @@ type ProductHistoryResult = {
 const INITIAL_STATE: MovementHistoryState = {
   status: 'loading',
   movements: [],
+  products: [],
   failures: [],
   productCount: 0,
   errorMessage: null,
@@ -222,6 +224,7 @@ export function useMovementHistory() {
         setState({
           status: getPageStatus(failures),
           movements: [],
+          products,
           failures,
           productCount: products.length,
           errorMessage: null,
@@ -238,6 +241,7 @@ export function useMovementHistory() {
               ? 'success'
               : 'empty',
         movements,
+        products,
         failures,
         productCount: products.length,
         errorMessage: null,

@@ -16,11 +16,11 @@ type InventoryTableProps = {
 
 export function InventoryTable({ rows }: InventoryTableProps) {
   return (
-    <Card className="shadow-[var(--app-card-shadow)]">
+    <Card className="min-w-0 shadow-[var(--app-card-shadow)]">
       <CardHeader>
-        <CardTitle>Product inventory</CardTitle>
+        <CardTitle>Inventory by product</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="overflow-x-auto">
         {rows.length === 0 ? (
           <div className="rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
             No products are available.

@@ -28,7 +28,7 @@ export function InventoryChart({ rows }: InventoryChartProps) {
   return (
     <Card className="min-w-0 shadow-[var(--app-card-shadow)]">
       <CardHeader>
-        <CardTitle>Inventory comparison</CardTitle>
+        <CardTitle>Inventory overview</CardTitle>
       </CardHeader>
       <CardContent>
         {chartData.length === 0 ? (
@@ -74,20 +74,20 @@ export function InventoryChart({ rows }: InventoryChartProps) {
                 <Bar
                   dataKey="onHand"
                   name="On hand"
-                  fill="oklch(0.58 0.19 255)"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--brand-violet)"
+                  radius={[3, 3, 0, 0]}
                 />
                 <Bar
                   dataKey="reserved"
                   name="Reserved"
-                  fill="oklch(0.72 0.12 255)"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--brand-magenta)"
+                  radius={[3, 3, 0, 0]}
                 />
                 <Bar
                   dataKey="available"
                   name="Available"
-                  fill="oklch(0.68 0.17 145)"
-                  radius={[4, 4, 0, 0]}
+                  fill="var(--brand-orange)"
+                  radius={[3, 3, 0, 0]}
                 />
               </BarChart>
             </ResponsiveContainer>

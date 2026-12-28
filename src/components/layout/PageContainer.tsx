@@ -1,5 +1,5 @@
 import type { PropsWithChildren } from 'react'
-import { cn } from 'cn'
+import { cn } from '@/lib/utils'
 
 type PageContainerProps = PropsWithChildren<{
   className?: string

@@ -1,6 +1,5 @@
-import { Navigate, useLocation } from 'react-router-dom'
-import { Boxes } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { AuthShell } from '@/features/auth/components/AuthShell'
 import { LoginForm } from '@/features/auth/components/LoginForm'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 
@@ -19,32 +18,52 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[var(--app-content-bg)] px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center justify-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-[0_8px_20px_color-mix(in_oklch,var(--primary)_24%,transparent)]">
-            <Boxes className="size-5" strokeWidth={2.2} />
-          </span>
+    <AuthShell backTo="/get-started" backLabel="All options" maxWidthClass="max-w-[440px]">
+      <div className="relative overflow-hidden rounded-[6px] border border-white/[0.1] bg-[var(--app-surface)] shadow-[var(--app-card-shadow-hover)]">
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-r from-brand-indigo via-brand-magenta/70 to-brand-orange"
+        />
+
+        <div className="p-7 sm:p-8">
           <div>
-            <p className="font-heading text-lg font-semibold leading-none">OpsPilot</p>
-            <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
-              Operations
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Existing Account
+            </p>
+            <h1 className="mt-2 font-display text-[38px] font-bold uppercase leading-[0.98] tracking-[0.02em] text-foreground">
+              Sign In
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#9e9aa3]">
+              Enter your credentials to access your OpsPilot operations
+              workspace.
+            </p>
+          </div>
+
+          <div className="mt-7">
+            <LoginForm />
+          </div>
+
+          <div className="mt-6 flex flex-col gap-2 border-t border-white/[0.08] pt-5 text-center text-xs text-[#9e9aa3]">
+            <p>
+              New to OpsPilot?{' '}
+              <Link
+                to="/signup"
+                className="font-medium text-primary underline-offset-4 transition-colors hover:text-[var(--brand-orange-hover)] hover:underline"
+              >
+                Create an account
+              </Link>
+            </p>
+            <p>
+              <Link
+                to="/"
+                className="text-[#7f7c85] underline-offset-4 transition-colors hover:text-foreground hover:underline"
+              >
+                Return to landing page
+              </Link>
             </p>
           </div>
         </div>
-
-        <Card className="shadow-[var(--app-card-shadow)]">
-          <CardHeader>
-            <CardTitle className="text-xl">Sign in</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Access your operations workspace
-            </p>
-          </CardHeader>
-          <CardContent>
-            <LoginForm />
-          </CardContent>
-        </Card>
       </div>
-    </main>
+    </AuthShell>
   )
 }
